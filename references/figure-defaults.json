@@ -1,0 +1,40 @@
+{
+  "font": "Arial",
+  "base_pt": 10,
+  "width_mm": 180,
+  "height_mm": 132,
+  "dpi": 400,
+  "heatmap_genes": 24,
+  "terms_per_direction": 6,
+  "point_mm": 0.54,
+  "colors": {
+    "control": "#257586",
+    "treatment": "#AE5329",
+    "up": "#C54C24",
+    "down": "#235E97",
+    "other": "#97A6B0",
+    "unclassified": "#CBCFD3",
+    "ink": "#193046",
+    "lo": "#276299",
+    "mid": "#F7F6F1",
+    "hi": "#B43A26"
+  },
+  "sizes": {
+    "heatmap": [
+      180,
+      164
+    ],
+    "upset": [
+      165,
+      123
+    ],
+    "GO": [
+      186,
+      160
+    ],
+    "KEGG": [
+      186,
+      156
+    ]
+  }
+}

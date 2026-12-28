@@ -1,0 +1,17 @@
+{
+  "data_type": "raw_counts",
+  "source": "Synthetic integer reads, seed 2381",
+  "design": "batch",
+  "control": "control",
+  "treatment": "treated",
+  "replicate_source": "Synthetic independent units",
+  "min_count": 10,
+  "min_samples": 2,
+  "alpha": 0.05,
+  "abs_log2fc": 1,
+  "threshold_source": "Synthetic test preset",
+  "shrink": "normal",
+  "fit_type": "parametric",
+  "assignment_source": "Synthetic design key",
+  "synthetic": true
+}

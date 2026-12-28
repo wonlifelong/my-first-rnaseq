@@ -1,0 +1,13 @@
+sample_id	condition	bio_unit	replicate_type	batch
+S12	treated	plant12	biological	B
+S11	treated	plant11	biological	A
+S10	treated	plant10	biological	B
+S09	treated	plant9	biological	A
+S08	treated	plant8	biological	B
+S07	treated	plant7	biological	A
+S06	control	plant6	biological	B
+S05	control	plant5	biological	A
+S04	control	plant4	biological	B
+S03	control	plant3	biological	A
+S02	control	plant2	biological	B
+S01	control	plant1	biological	A
