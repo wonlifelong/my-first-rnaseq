@@ -12,7 +12,7 @@ An Agent Skill and command-line toolkit for beginners working with published pla
 |Raw gene counts and sample metadata|[Standard](references/standard.md) with R and DESeq2|
 |FASTQ alone|Advanced is planning only. No read download or alignment.|
 
-[Quantitative example · Arabidopsis fc2 vs wt (Chinese)](references/cycling-light.md)
+**First lesson** · [Arabidopsis fc2 vs wt, step-by-step guide in Chinese](references/cycling-light.md)
 
 ## Offline tour
 
@@ -75,15 +75,26 @@ python -X utf8 scripts/teach.py --run --project examples/standard --config runs/
 
 Review treated versus control, batch and cutoffs before typing yes at each prompt. This exercise runs Standard only. Look under runs/first/standard for report.md, sample_qc.pdf and sessionInfo.txt. Synthetic output has no biological interpretation. Always use fresh output directories.
 
-## Start from a publication
+## First paper · Arabidopsis under cycling light
+
+Complete the full installation above. Start with just a DOI. Choose one command. The first explains each stage in Chinese. The second pauses for decisions.
 
 ```sh
-python -X utf8 scripts/teach.py --guided --paper 10.1371/journal.ppat.1011218 --out runs/paper
+python -X utf8 scripts/teach.py --learn --paper 10.1186/s12870-025-06703-7
+python -X utf8 scripts/teach.py --guided --paper 10.1186/s12870-025-06703-7
 ```
 
-**Open the [Arabidopsis walkthrough](references/arabidopsis.md) before answering.** Inspect the downloaded supplements first. The example needs explicit confirmation for mixed identifiers. The walkthrough includes the group assignments, analysis limits and commands.
+The default directory is runs/lesson. Add --out with a fresh path for another attempt. Check the [paper](https://doi.org/10.1186/s12870-025-06703-7) and [GEO](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE268259). Choose feature_counts.txt and Table S3 by their displayed numbers. Use wt as denominator and fc2 as numerator, three independent 16h replicates each. Exclude constant light and double mutants for this pairwise comparison. Confirm BH, <= 0.01 and absolute log2FC >= 1.5 per S3. Methods uses strict inequalities. Do not silently resolve this discrepancy. Use Arabidopsis thaliana, Ensembl Plants gene, TAIR10, sum:0 and independent filtering alpha 0.1 only after reviewing the evidence.
 
-This requests public records and bounded attachments from supported PLOS, PMC or GEO sources. Availability varies. Check sources and candidate tables in draft. Enter ? to stop if uncertain. This paper includes assembly-specific IDs without a fully verified mapping. A complete workflow requires compatible local annotations. Successful import alone says nothing about reproducibility.
+Choose GO alone. At the annotation prompt enter wizard, select Table S7, cite ShinyGO 0.80 Fig. 3 and confirm FDR <= 0.01. Check athaliana_eg_gene and ath before entering fetch to download annotations or supplying a complete cache directory. The wizard prepares both directions without JSON edits. Enter ? to pause if unsure. This is a cross-method comparison with clusterProfiler.
+
+Open runs/lesson/analysis/reproduction/reproduction_report.html. In one run both lists had 1,532 genes but shared only 1,531. Do not tune the analysis to reach this number. Keep analysis-ready next to analysis to replay the confirmed workflow offline.
+
+```sh
+python -X utf8 scripts/teach.py --run --config runs/lesson/analysis/confirmed.json --out runs/replay-paper
+```
+
+[Advanced example with mixed identifiers](references/arabidopsis.md)
 
 Use --learn for teaching, --guided for key decisions and --run to rerun checked inputs and code. Do not use TPM or FPKM as raw counts or tune thresholds to match the publication. Resolve ID and version conflicts before interpreting overlaps. User datasets stay local.
 

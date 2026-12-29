@@ -12,6 +12,7 @@ metadata:
 ## 入口选择
 
 - 初次使用时读[课堂与环境](references/teaching.md)。零数据导览运行 `python -X utf8 scripts/teach.py --learn --tour`。合成示例仅供练习。
+- 初次练习优先推荐[拟南芥循环光案例](references/cycling-light.md)。在 --learn 或 --guided 中可选择 wizard，先核实单比较、GO 上下调分段表、注释版本和阈值。只有用户明确选择 fetch 才下载注释。重算用 --run --config PATH --out NEW_DIR，保留向导生成的同级目录。
 - 从 DOI、PMID 或公开链接开始时读[导入指南](references/import-paper.md)。用户要求下载公开附件时用 `python -X utf8 scripts/teach.py --guided --paper IDENTIFIER --out NEW_DIR`。非交互环境先用 `--import-paper IDENTIFIER --out DRAFT`，读待审清单并向用户提问。只审查本地论文时读[输入规范](references/input.md)，运行 scripts/review.py。
 - 只有作者差异表时读 [Beginner](references/beginner.md)。区分全量、已筛选和范围未知三种情况。
 - 有原始基因整数计数及 metadata 时读 [Standard](references/standard.md)。对已有项目使用 `--guided --project PROJECT --out NEW_DIR`。含 project.json 的完整流程还需[项目规范](references/custom-paper.md)和匹配的本地注释。配置重放仅用 `--run --project PROJECT --config CONFIRMED --out NEW_DIR`，必要时加 --annotation。不得自行生成确认记录。

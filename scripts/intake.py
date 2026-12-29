@@ -235,6 +235,14 @@ def finalize(root,answers,out):
         databases=a['databases'],sample_source=a['sample_source'],limitations=limits,source_url=entry['paper']['url']))
     print(f'已建项 {len(genes)} 个基因、{len(groups)} 个样本、{len(hits)} 个作者差异基因。下一步请运行 --guided --project {out}')
 
+def selected_ids(value, samples):
+    if value.startswith('#') and value not in samples:
+        tokens=value[1:].split(',')
+        require(all(t.strip().isdigit() and 1<=int(t)<=len(samples) for t in tokens),'样本序号无效，请核对显示的清单')
+        return [samples[int(t)-1] for t in tokens]
+    return value.split(',')
+
+
 def interview(root):
     """All prompts fail closed. No implied default yes, sample labels or alpha."""
     items=read(root/'inventory.json')
@@ -261,13 +269,14 @@ def interview(root):
         value=ask('metadata','样本表编号？如仅依据正文和表头请写 header')
         a['metadata']=None if value=='header' else int(value)
     ask('counts_source','原始整数 counts 的出处？')
-    print('可选样本 ID',c['samples'])
+    print('核对样本 ID 后可用 #1,2,3 选择本次清单中的序号。请核对最终 ID，不能根据顺序猜测分组。')
+    for i,name in enumerate(c['samples'],1):print(i,name)
     print('比较方向为分子 / 分母。log2FC 为正表示分子组表达更高。请按论文和样本表核实，不按列顺序猜测。')
     ask('control','分母组名称（对照）？')
     ask('treatment','分子组名称（实验）？')
     ask('contrast_source','比较方向的原文证据？')
     for k in ('control','treatment'):
-        ids=input(a[k]+' 的样本 ID，以英文逗号分隔 > ').split(',')
+        ids=selected_ids(input(a[k]+' 的样本 ID，以英文逗号分隔 > ').strip(),c['samples'])
         for name in map(str.strip,ids):
             require(name in c['samples'] and name not in a['samples'],'样本缺失、重复或两组重叠')
             a['samples'][name]=a[k]

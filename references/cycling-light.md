@@ -4,24 +4,31 @@
 
 ## 从 DOI 开始
 
-按 README 安装后运行以下命令。只输入 DOI 启动，仍需人审。先输入 ? 暂停，查阅下载的原件。
+按 README 完成安装，以下命令使用默认目录 runs/lesson。可把 --learn 改成 --guided。没有准备项目或下载文件也可以开始。
 
 ```sh
-python -X utf8 scripts/teach.py --guided --paper 10.1186/s12870-025-06703-7 --out runs/cycling
-python -X utf8 scripts/teach.py --guided --project runs/cycling/draft --out runs/fit
+python -X utf8 scripts/teach.py --learn --paper 10.1186/s12870-025-06703-7
+```
+
+等待清单出现后，在 runs/lesson/draft/source 查看附件。来源问题需填写实际文件、表名或原文位置。输入 ? 暂停后可用以下命令重新回答，使用新输出目录，后续路径以终端显示为准。
+
+```sh
+python -X utf8 scripts/teach.py --learn --project runs/lesson/draft --annotation wizard --out runs/resumed
 ```
 
 1. 在 [GEO](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE268259) 选择 feature_counts.txt，按 [论文](https://doi.org/10.1186/s12870-025-06703-7) 附件 2 Table S3 选择已筛选表。GEO deseq2.xlsx 的 fc2 vs. wt_16h 是全量结果，另作交叉核对。候选编号以本次 inventory.json 为准。
 2. 按 SOFT 标题和处理核实样本。分母 wt 选 wt_16h_rep_1.sorted.bam 至 wt_16h_rep_3.sorted.bam，分子 fc2 选 fc2_16h_rep_1.sorted.bam 至 fc2_16h_rep_3.sorted.bam。输入完整列名，英文逗号分隔。核对时去掉 .sorted.bam 并把 rep_1 等对应到 rep1 等。六个样本逐一匹配，按 independent，每组三个生物学重复。其余组填 none，因为 Methods 说明按条件两两比较，不纳入恒光或双突变体。
 3. 按 DESeq2 默认 BH 校正，S3 第 3 行指定 padj <= 0.01、绝对 log2FC >= 1.5。Methods 使用严格不等号。本次运行前用户选定 S3，S3 无等于边界的记录。依据 GEO 默认 DESeq2，确认使用 sum:0 保留全部计数行，独立过滤 alpha 0.1。拟南芥 Arabidopsis thaliana，TAIR10，按 Ensembl Plants gene 做原样匹配，不改名。DESeq2 历史版本不详。
-4. 只选择 GO。暂停后核对 runs/fit-project。按下列命令构建注释，已有完整缓存可去掉 --fetch。在线版本可能变化。
+4. 核对样本清单时，可用 # 加序号减少抄写。例如确认 1–3 对应 wt 且 7–9 对应 fc2 的 16h 重复后，分别输入 `#1,2,3` 和 `#7,8,9`。始终检查最后显示的 ID。来源问题可引用 GSE268259 的 Sample_title、Sample_data_processing 和 Fig. 2B。软件版本未给出请如实记录。限制中注明历史 GO 背景未核实。
+5. 富集库只选 GO。确认后在注释目录提示处输入 `wizard`。选附件 2 的 Table S7，填写来源 ShinyGO 0.80 Fig. 3，依次输入 `<=` 和 `0.01`。向导解析上下调分段中的 FDR 和 Pathway 列。核对是否为这次比较、是否分别读到 165 和 31 个显著条目。若不符请暂停检查文件，不要改变阈值。
+6. 核对后依次输入 `athaliana_eg_gene`、`ath`、`fetch`。已有完整 BioMart、GO.db 和 KEGG 缓存时，最后一项改填缓存目录。下载可能需要数分钟，KEGG 仅缓存。若在此处中断，可用 `python scripts/teach.py --guided --project runs/lesson/analysis-project --annotation wizard --out runs/retry` 从审查后的项目继续。
+7. 阅读每次确认的范围与警告。默认输出见 runs/lesson/analysis，原始材料保留在 draft。向导创建 analysis-ready/project/published_terms.tsv 和 analysis-ready/annotation/GO.json。保留整个目录，重放不再联网或重新做科学选择。
 
 ```sh
-python scripts/plant_annotation.py runs/cache runs/ann runs/fit-project athaliana_eg_gene ath --fetch
+python -X utf8 scripts/teach.py --run --config runs/lesson/analysis/confirmed.json --out runs/replay-paper
 ```
 
-5. 在新建的 runs/ann/GO.json 将 alpha 设为 0.01，添加字段 `"fdr_op": "<="`，与 Fig. 3 一致。默认未指定比较符时仍严格小于。核对 S7 的 Up-regulated 和 Down-regulated 两段，分别取 Pathway 开头的 GO 编号，保存到 runs/fit-project/terms.tsv，制表符列 database、direction、term_id，值分别为 GO、up 或 down、GO 编号。在 project.json 加入 `"published_terms": "terms.tsv"`，在 assessment.json 的 paper_enrichment 记录 S7、ShinyGO 0.80 及背景不同。保留原件。本次通过本地脚本提取后核对。
-6. 运行 `python -X utf8 scripts/teach.py --guided --project runs/fit-project --annotation runs/ann --out runs/fit`。检查 status.json 和 reproduction/reproduction_report.html。
+此向导只支持单比较、仅 GO、上下调分段且含明确编号和 FDR 的工作表。缺失方向、未识别的格式、重复显著术语或混合 ID 请先停下核对，详见[自定义项目](custom-paper.md)。
 
 ## 实测结果
 

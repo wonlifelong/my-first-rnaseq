@@ -12,7 +12,7 @@
 |原始基因计数与样本信息|[Standard](references/standard.md)，使用 R 和 DESeq2|
 |只有 FASTQ|Advanced 仅做规划，当前不下载读段或运行比对|
 
-[可定量核对的拟南芥案例 · 循环光 fc2 对 wt](references/cycling-light.md)
+**首选教学案例** · [拟南芥 fc2 对 wt，逐项回答指南](references/cycling-light.md)
 
 ## 先看离线导览
 
@@ -75,15 +75,26 @@ python -X utf8 scripts/teach.py --run --project examples/standard --config runs/
 
 先核对示例的 treated / control、批次和筛选规则，再按提示输入 yes。此练习只有 Standard。结果见 runs/first/standard/report.md、sample_qc.pdf 和 sessionInfo.txt。合成数据不能作为生物学发现。每次使用新的输出目录。
 
-## 从真实论文出发
+## 第一篇论文 · 循环光下的拟南芥
+
+先完成上面的完整安装。只需 DOI 启动，无需提前下载表格。下列两条任选一条，第一次建议用第一条。
 
 ```sh
-python -X utf8 scripts/teach.py --guided --paper 10.1371/journal.ppat.1011218 --out runs/paper
+python -X utf8 scripts/teach.py --learn --paper 10.1186/s12870-025-06703-7
+python -X utf8 scripts/teach.py --guided --paper 10.1186/s12870-025-06703-7
 ```
 
-**第一次操作请打开[拟南芥逐项核对指南](references/arabidopsis.md)。** 下载后会暂停。请先查看附件，再填写样本编号。遇到混合 ID 时需单独确认分析范围。
+默认保存到 runs/lesson，再次运行请加 --out 指定新目录。先看[逐项回答指南](references/cycling-light.md)。核实 GEO 原始计数、样本标题、S3 方向与阈值。注释提示处输入 wizard，选择 S7 并确认富集规则。首次可输入 fetch 下载注释，后续可复用完整缓存。程序创建项目、整理上下调 GO 表并生成报告，不需要手改 JSON。不能确定时输入 ? 暂停。
 
-该命令会联网查询 PLOS、PMC 或 GEO 的公开材料。下载范围有限，不能保证每篇论文都提供可读计数表。先检查 draft 中的来源和候选列。遇到不确定的问题输入 ? 暂停。此论文有组装专用 ID，部分映射无法核实。导入成功不等于复现成功。完整工作流要求同物种、匹配版本的本地注释。
+打开 runs/lesson/analysis/reproduction/reproduction_report.html。思考两份名单各有 1,532 个基因时，为什么共同基因可能只有 1,531 个。这个数字来自一次实测，不是必须达到的目标。
+
+保留同级的 analysis-ready 目录。完成向导后，以下命令离线重放已确认的分析。
+
+```sh
+python -X utf8 scripts/teach.py --run --config runs/lesson/analysis/confirmed.json --out runs/replay-paper
+```
+
+[进阶案例 · 混合 ID](references/arabidopsis.md)
 
 --learn 逐步讲解，--guided 在关键决策处暂停，--run 检查已确认的输入和代码后重算。不要将 TPM 或 FPKM 当成原始计数，不要为匹配论文调整阈值。遇到 MSTRG 或版本冲突时先核实证据。用户数据留在本地。
 

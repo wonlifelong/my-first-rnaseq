@@ -31,6 +31,12 @@ def main():
     ap.add_argument('--rscript',default='Rscript')
     ap.add_argument('--counts',type=Path,help="仅用于 --check 估算矩阵规模")
     a=ap.parse_args()
+    if a.run and a.config and not (a.project or a.paper or a.annotation or a.counts):
+        base=a.config.resolve().parent
+        ready=base.with_name(base.name+'-ready')
+        if (ready/'project/project.json').is_file():
+            a.project=ready/'project'
+            a.annotation=ready/'annotation'
     if a.tour:
         if not a.learn or any((a.project,a.paper,a.answers,a.config,a.counts,a.annotation,a.out)):
             ap.error('离线导览仅用 --learn --tour')
@@ -39,6 +45,12 @@ def main():
         if any((a.project,a.annotation,a.config,a.counts)) or (a.answers and not a.prepare):
             ap.error('发现或建项不能混用分析参数，--answers 仅供待审项目使用')
     if a.paper is not None:
+        if not a.out and (a.learn or a.guided):
+            a.out=Path('runs/lesson')
+            print('本次保存到 runs/lesson。如已存在请通过 --out 更换目录。')
+        if a.learn:
+            print('DOI 是论文编号。先下载公开附件，counts 是每个基因的原始读数，metadata 记录样本身份。')
+            print('先查实验设计和比较方向，再按原文录入阈值。padj 是多重检验校正后的 P 值，无法确认请输入 ?。')
         if not (a.learn or a.guided) or not a.paper.strip() or not a.out or any((a.tour,a.project,a.config,a.answers,a.counts)):
             ap.error('--paper 需要 --learn 或 --guided 和 --out 新目录，首次审查不可预填答案')
         if __package__:from .intake import start
@@ -85,12 +97,18 @@ def main():
         a.project=target
         if not a.annotation and json.loads((target/'project.json').read_text('utf8'))['databases']:
             if a.paper:
-                directory=input('请输入已核对的本地注释目录，留空暂停 > ').strip()
+                directory=input('仅 GO 可输入 wizard 自动整理富集表和准备注释，或输入已有注释目录，留空暂停 > ').strip()
                 if directory and directory!='?':a.annotation=Path(directory)
         if not a.annotation and json.loads((target/'project.json').read_text('utf8'))['databases']:
             print(f'请核对物种和注释版本后继续，运行 python scripts/teach.py {mode} --project "{target}" --annotation ANNOTATION_DIR --out "{a.out}"')
             return 2
     if not a.project and not a.check:ap.error('请指定 --project 或 --paper，入门请用 --learn --tour')
+    if a.annotation==Path('wizard'):
+        if not full or not (a.learn or a.guided):ap.error('wizard 仅用于教学或引导中的完整论文项目')
+        if __package__:from .go_wizard import prepare as setup_go
+        else:from go_wizard import prepare as setup_go
+        print(f'若暂停，请用 python scripts/teach.py {("--learn" if a.learn else "--guided")} --project "{a.project}" --annotation wizard --out NEW_DIR 继续')
+        a.project,a.annotation=setup_go(a.project,a.out,a.learn)
     if a.annotation and not full:ap.error('注释目录仅用于完整论文项目')
     if not a.check:a.out.mkdir(parents=True,exist_ok=False)
     print("正在检查 Python、R 及依赖。首次加载可能需要一分钟，请等待检查结果。",file=sys.stderr,flush=True)
