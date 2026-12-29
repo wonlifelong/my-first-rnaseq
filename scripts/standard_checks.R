@@ -28,7 +28,7 @@ validate_plan <- function(p) {
   check(is.null(p$fc_op) || identical(p$fc_op,">") || identical(p$fc_op,">="),"fc_op 必须为 > 或 >=")
   check(is.null(p$p_op) || identical(p$p_op,"<") || identical(p$p_op,"<="),"非法概率比较符")
   if(!is.null(p$results_alpha)) check(number(p$results_alpha) && p$results_alpha>0 && p$results_alpha<1,"独立过滤 alpha 无效")
-  if(!is.null(p$min_total)) check(whole(p$min_total) && is.null(p$min_count) && is.null(p$min_samples),"总计数过滤不能混用")
+  if(!is.null(p$min_total)) check((whole(p$min_total) || (number(p$min_total) && p$min_total==0)) && is.null(p$min_count) && is.null(p$min_samples),"总计数过滤不能混用")
   allowed <- c("min_total","results_alpha","extra_groups","p_op","fc_op","data_type","source","design","control","treatment","replicate_source",
                "min_count","min_samples","alpha","abs_log2fc","shrink","fit_type",
                "threshold_source","assignment_source","synthetic")

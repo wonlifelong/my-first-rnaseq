@@ -112,3 +112,9 @@ reject("invalid operator","非法概率",run(f$d,multi,modifyList(q3,list(p_op="
 reject("invalid filter","独立过滤",run(f$d,multi,modifyList(q3,list(results_alpha=1)),NULL))
 q3$extra_groups <- list("control")
 reject("duplicate group","额外组",run(f$d,multi,q3,NULL))
+nofilter <- f$p
+nofilter$min_count <- nofilter$min_samples <- NULL
+nofilter$min_total <- 0
+stopifnot(all(run(f$d[1:20,],f$m,nofilter)$keep))
+nofilter$min_total <- -1
+reject("negative total","总计数过滤",run(f$d[1:20,],f$m,nofilter))

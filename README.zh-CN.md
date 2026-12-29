@@ -12,6 +12,8 @@
 |原始基因计数与样本信息|[Standard](references/standard.md)，使用 R 和 DESeq2|
 |只有 FASTQ|Advanced 仅做规划，当前不下载读段或运行比对|
 
+[可定量核对的拟南芥案例 · 循环光 fc2 对 wt](references/cycling-light.md)
+
 ## 先看离线导览
 
 下载源码并解压，在包含 SKILL.md 的目录打开终端。使用 Python 3.12 或更高版本。导览只依赖 Python 标准库。若使用支持 Agent Skills 的客户端，将整个 my-first-rnaseq 文件夹放入该客户端的技能目录，保留脚本和参考资料的相对位置。

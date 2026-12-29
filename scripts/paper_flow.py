@@ -67,6 +67,9 @@ def inputs(root,ann):
             annotation[item]=local(ann,item)
         check(digest(annotation[q['term2gene']])==q['sha256'],"注释文件摘要不符")
         decisions[name]={k:q[k] for k in ('version','annotation_release','background','correction','alpha','min_size','max_size')}
+        if 'fdr_op' in q:
+            check(q['fdr_op'] in ('<','<='),'富集 FDR 比较符仅允许 < 或 <=')
+            decisions[name]['fdr_op']=q['fdr_op']
     hashes={k:digest(v) for k,v in files.items()}
     hashes.update({'@annotation/'+k:digest(v) for k,v in annotation.items()})
     hashes.update({'@code/'+k:digest(scripts/k) for k in 'paper_flow.py review.py beginner.py beginner_plot.R standard.R standard_checks.R enrichment.R assessment.py figures.R'.split()})

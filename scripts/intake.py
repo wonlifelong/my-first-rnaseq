@@ -105,7 +105,7 @@ def validate(a,items,*,preview=False):
             and math.isfinite(a['fc_value']) and a['fc_value']>=(1 if a['fc_unit']=='fold' else 0)
             and a.get('fc_op') in ('>','>='),'请核实倍数单位、边界和阈值')
     if 'results_alpha' in a:require(type(a['results_alpha']) in (float,int) and 0<a['results_alpha']<1,'非法独立过滤 alpha')
-    if 'min_total' in a:require(type(a['min_total'])==int and a['min_total']>0 and not ('min_samples' in a or 'min_count' in a),'总计数阈值错误')
+    if 'min_total' in a:require(type(a['min_total'])==int and a['min_total']>=0 and not ('min_samples' in a or 'min_count' in a),'总计数阈值错误')
     else:require(all(type(a.get(k))==int and a[k]>0 for k in ('min_count','min_samples')),'请说明预过滤')
     require(isinstance(a.get('databases'),list) and a['databases'] and set(a['databases'])<={'GO','KEGG'} and len(set(a['databases']))==len(a['databases']),'请选择不重复的注释库')
     c=choose(a.get('counts'),items,'counts_candidate')
@@ -293,7 +293,7 @@ def interview(root):
     answer('complete','是否为完整显著名单？')
     for k,label in [('species','物种学名'),('id_system','基因 ID 类型（混合体系请先看 references/import-paper.md）'),('reference','参考组装版本'),('reference_source','参考版本证据'),('paper_method','论文方法和版本')]:
         ask(k,label+'？')
-    filt=ask('min_count','预过滤最小计数，若为全样本总和请填 sum:N')
+    filt=ask('min_count','预过滤最小计数，若为全样本总和请填 sum:N，不做预过滤填 sum:0')
     if filt.startswith('sum:'):
         a.pop('min_count')
         a.pop('min_samples')

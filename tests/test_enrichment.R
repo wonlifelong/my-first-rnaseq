@@ -49,3 +49,8 @@ expected <- c(choose(17,1)/choose(20,4),1-choose(16,4)/choose(20,4))
 stopifnot(isTRUE(all.equal(z$table$pvalue,expected)),isTRUE(all.equal(z$table$padj,c(2*expected[1],expected[2]))))
 stopifnot(ora(a,g,g[c(1,4)],p)$stats$significant==0)
 cat("PASS synthetic checks plus real clusterProfiler/choose verification, separate zero and missing outcomes\n")
+edge <- p
+edge$alpha <- min(z$table$padj)
+stopifnot(ora(a,g,g[1:4],edge)$stats$significant==0)
+edge$fdr_op <- "<="
+stopifnot(ora(a,g,g[1:4],edge)$stats$significant==1)

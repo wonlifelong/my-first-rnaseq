@@ -15,6 +15,7 @@ check_config <- function(p,species,ids) {
   if(p$database=="KEGG") ensure(valid_text(p$organism_code) && grepl("^[a-z]{3,5}$",p$organism_code),"请指定 KEGG 物种代码")
   ensure(identical(p$correction,"BH") && identical(p$background,"tested"),"需要 BH 及明确的 tested 背景")
   num <- function(x) is.numeric(x) && length(x)==1 && is.finite(x)
+  if ("fdr_op" %in% names(p)) ensure(identical(p$fdr_op,"<") || identical(p$fdr_op,"<="),"无效的富集比较符")
   ensure(num(p$alpha) && p$alpha>0 && p$alpha<1,"校正阈值无效")
   ensure(all(vapply(list(p$min_size,p$max_size),function(x) num(x) && x>=1 && x==floor(x),logical(1))) &&
          p$min_size<=p$max_size,"集合大小范围无效")
@@ -85,7 +86,7 @@ ora <- function(ann,universe,query,p) {
   ensure(close(res$pvalue,raw) && close(res$p.adjust,adj),"独立超几何或 BH 复核失败")
   i <- match(id,ann$term_id)
   tab <- data.frame(term_id=id,domain=ann$domain[i],term_name=ann$term_name[i],k=k,n=n,M=m,N=N,fold=k*N/(m*n),
-                    pvalue=res$pvalue,padj=res$p.adjust,significant=res$p.adjust<p$alpha,genes=res$geneID)
+                    pvalue=res$pvalue,padj=res$p.adjust,significant=if(identical(p$fdr_op,"<=")) res$p.adjust<=p$alpha else res$p.adjust<p$alpha,genes=res$geneID)
   meta$significant <- sum(tab$significant)
   meta$verified <- TRUE
   list(stats=meta,table=tab[order(tab$padj,tab$pvalue,id),],sizes=sizes)
@@ -131,7 +132,7 @@ enrich <- function(standard,config,species,id_type,out) {
     if (any(use & !covered)) warning(sprintf("候选背景中 %d 个基因无有效映射，见 mapping.tsv。",sum(use & !covered)))
     put(data.frame(gene_id=de$gene_id,status=de$status,direction=de$direction,annotated=covered,background=use & covered),dest("mapping.tsv"))
     U <- de$gene_id[use]
-    lines <- c(lines,"",paste(species,p$database,p$version),paste("校正后 P 严格小于",p$alpha,"，上下调分别进行 BH 校正。"),
+    lines <- c(lines,"",paste(species,p$database,p$version),paste("校正后 P",if(identical(p$fdr_op,"<=")) "<=" else "<",p$alpha,"，上下调分别进行 BH 校正。"),
       "每个集合大小按映射后背景计算，只有范围内且命中至少一个前景基因的条目进入检验族。GO 三分支合并校正。")
     for (direction in c("up","down")) {
       ans <- ora(ann,U,de$gene_id[de$direction==direction],p)

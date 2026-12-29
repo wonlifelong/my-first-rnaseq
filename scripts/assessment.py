@@ -138,7 +138,7 @@ def pathways(base,p,s,log,add,conflict=False):
         for f in ("analysis_parameters.json","differential_expression.tsv","significant_genes.tsv"):
             check(digest(base/s["standard"]/f)==audit["input_sha256"][f], "富集来源不符")
         add(db+" 版本及参数",p.get("paper_"+db,p.get("paper_enrichment")),
-            f"{audit['method']} {audit['backend_version']}，{q['annotation_release']}，{q['version']}，{q['correction']} < {q['alpha']}，大小 {q['min_size']}–{q['max_size']}",
+            f"{audit['method']} {audit['backend_version']}，{q['annotation_release']}，{q['version']}，{q['correction']} {q.get('fdr_op','<')} {q['alpha']}，大小 {q['min_size']}–{q['max_size']}",
             NA,"未核实历史注释快照及完整检验族")
         for dr in ("up","down"):
             new = {t["term_id"] for t in rows(folder/(dr+".tsv")) if t["significant"]=="TRUE"}
@@ -209,7 +209,7 @@ def assess(base,p,out):
         de = keyed(folder/"differential_expression.tsv")
         check(de.keys()==keyed(base/s["counts"]).keys() and len(de)==log["filter"]["input"],"基因全集不符")
         count("输入基因",s.get("paper_genes"),len(de))
-        count("预过滤后",s.get("paper_retained"),log["filter"]["retained"],f"总计数 ≥ {q['min_total']}" if q.get("min_total") else f"至少 {q['min_samples']} 个样本计数 ≥ {q['min_count']}")
+        count("预过滤后",s.get("paper_retained"),log["filter"]["retained"],f"总计数 ≥ {q['min_total']}" if "min_total" in q else f"至少 {q['min_samples']} 个样本计数 ≥ {q['min_count']}")
         count("有校正 P 值",s.get("paper_tested"),log["summary"]["tested"])
         new = {}
         for g,t in de.items():

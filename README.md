@@ -12,6 +12,8 @@ An Agent Skill and command-line toolkit for beginners working with published pla
 |Raw gene counts and sample metadata|[Standard](references/standard.md) with R and DESeq2|
 |FASTQ alone|Advanced is planning only. No read download or alignment.|
 
+[Quantitative example · Arabidopsis fc2 vs wt (Chinese)](references/cycling-light.md)
+
 ## Offline tour
 
 Unpack the source and open a terminal in the directory containing SKILL.md. Use Python 3.12 or newer. The tour uses only the standard library. For an Agent Skills client, place the entire my-first-rnaseq directory in its skills location and preserve the relative paths.
