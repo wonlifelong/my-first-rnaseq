@@ -15,9 +15,17 @@ def save(f,d): f.write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding='
 def mart(dataset,fields):
     x='<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE Query><Query virtualSchemaName="plants_mart" formatter="TSV" header="1" uniqueRows="1" count="" datasetConfigVersion="0.6"><Dataset name="'+dataset+'" interface="default">'+''.join('<Attribute name="'+f+'" />' for f in ['ensembl_gene_id']+fields)+'</Dataset></Query>'
     return 'https://plants.ensembl.org/biomart/martservice?query='+urllib.parse.quote(x)
-def build(cache,dest,fetch,project,dataset,code):
+def check_scope(study,exact_subset):
+    if exact_subset:
+        check(study.get('id_system')=='Mixed (Ensembl Plants gene exact subset)' and
+              study.get('sets') and all(s.get('separate') is True and s.get('complete_significant_list') is False
+                                        for s in study['sets']), '混合 ID 仅支持已确认分开报告且禁用总体一致率的项目')
+    else:
+        check(study.get('id_system')=='Ensembl Plants gene','请核实 BioMart ID 类型。混合 ID 见 references/import-paper.md，禁止直接改名。')
+
+def build(cache,dest,fetch,project,dataset,code,exact_subset=False):
     study=json.loads((project/'assessment.json').read_text('utf8'))
-    check(study.get('id_system')=='Ensembl Plants gene','BioMart 构建器仅输出 Ensembl Plants gene，不可将其他 ID 直接改名。')
+    check_scope(study,exact_subset)
     species=study['species']
     genome=study['reference']['analysis']
     check(re.fullmatch('[a-z0-9_]+',dataset) and re.fullmatch('[a-z]{3,5}',code),'invalid organism')
@@ -29,13 +37,17 @@ def build(cache,dest,fetch,project,dataset,code):
         import requests
         cache.mkdir(parents=True,exist_ok=False)
         for key,url in urls.items():
-            r=requests.get(url,timeout=150)
-            r.raise_for_status()
+            print(f'正在获取 {key} ({urllib.parse.urlsplit(url).hostname})',flush=True)
+            try:
+                r=requests.get(url,timeout=(20,300))
+                r.raise_for_status()
+            except requests.RequestException as exc:
+                raise ValueError(f'{key} 下载失败 ({type(exc).__name__})。请检查网络，换新缓存目录重试 --fetch。不要混用不完整的缓存。') from exc
             (cache/key).write_bytes(r.content)
             time.sleep(.6)
-    dest.mkdir(parents=True,exist_ok=False)
     provenance={k:dict(url=u,sha256=sha(cache/k),local_timestamp_utc=datetime.datetime.fromtimestamp(
         (cache/k).stat().st_mtime,datetime.timezone.utc).isoformat()) for k,u in urls.items()}
+    dest.mkdir(parents=True,exist_ok=False)
     ref=project/'annotation/sources.json'
     if ref.exists():
         expected=json.loads(ref.read_text('utf8'))
@@ -74,6 +86,8 @@ def build(cache,dest,fetch,project,dataset,code):
     check(raw & set(go),"no matching IDs")
     write(dest/'unmatched.tsv',['gene_id','only_in'],[(g,"counts") for g in sorted(missing)]+[(g,"BioMart") for g in sorted(extra)])
     print("Unmatched input / BioMart",len(missing),len(extra))
+    if exact_subset:
+        print(f'仅探索性分析。精确命中 {len(raw)-len(missing)}/{len(raw)}，未匹配见 unmatched.tsv。不得外推至全部基因。')
     roots={'GO:0008150','GO:0003674','GO:0005575'}
     write(dest/'dropped_go.tsv',['id','links'],sorted(unknown.items()))
     header=['term_id','gene_id','domain','term_name']
@@ -124,5 +138,11 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('cache',type=Path);p.add_argument('out',type=Path);p.add_argument('--fetch',action='store_true')
     p.add_argument("project",type=Path);p.add_argument("dataset");p.add_argument("code")
+    p.add_argument('--exact-subset',action='store_true',help='仅对已确认分开报告的混合 ID 项目使用 BioMart 原样匹配子集')
     a=p.parse_args()
-    build(a.cache,a.out,a.fetch,a.project,a.dataset,a.code)
+    try:
+        build(a.cache,a.out,a.fetch,a.project,a.dataset,a.code,a.exact_subset)
+    except FileExistsError as exc:
+        p.error(f'目录已存在 {exc.filename}。下载请使用新缓存目录，复用完整缓存时去掉 --fetch，输出目录必须是新的。')
+    except (ValueError,OSError,tarfile.TarError,sqlite3.Error) as exc:
+        p.error(f'注释构建已停止，请核对缓存与物种版本。{exc}')

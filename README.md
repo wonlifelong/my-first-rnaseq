@@ -29,6 +29,22 @@ py -3 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
+Stay in the same PowerShell window. If activation is blocked, use the first line below instead of Activate.ps1. Install R first. If Rscript is missing, replace the example path with your installed R bin directory. These changes are session-only.
+
+```powershell
+$env:Path = "$(Resolve-Path .venv/Scripts);$env:Path"
+if (-not (Get-Command Rscript -ErrorAction SilentlyContinue)) { $env:Path = "${env:ProgramFiles}\R\R-4.6.0\bin;$env:Path" }
+python -c "import sys; print(sys.executable)"
+Rscript --version
+```
+
+For a separate R user library, run these lines before installation and again in every new terminal.
+
+```powershell
+New-Item -ItemType Directory -Force .venv/R-library | Out-Null
+$env:R_LIBS_USER = (Resolve-Path .venv/R-library).Path
+```
+
 Linux / macOS
 
 ```sh
@@ -62,6 +78,8 @@ Review treated versus control, batch and cutoffs before typing yes at each promp
 ```sh
 python -X utf8 scripts/teach.py --guided --paper 10.1371/journal.ppat.1011218 --out runs/paper
 ```
+
+**Open the [Arabidopsis walkthrough](references/arabidopsis.md) before answering.** Inspect the downloaded supplements first. The example needs explicit confirmation for mixed identifiers. The walkthrough includes the group assignments, analysis limits and commands.
 
 This requests public records and bounded attachments from supported PLOS, PMC or GEO sources. Availability varies. Check sources and candidate tables in draft. Enter ? to stop if uncertain. This paper includes assembly-specific IDs without a fully verified mapping. A complete workflow requires compatible local annotations. Successful import alone says nothing about reproducibility.
 

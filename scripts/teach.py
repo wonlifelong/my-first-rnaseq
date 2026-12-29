@@ -93,6 +93,7 @@ def main():
     if not a.project and not a.check:ap.error('请指定 --project 或 --paper，入门请用 --learn --tour')
     if a.annotation and not full:ap.error('注释目录仅用于完整论文项目')
     if not a.check:a.out.mkdir(parents=True,exist_ok=False)
+    print("正在检查 Python、R 及依赖。首次加载可能需要一分钟，请等待检查结果。",file=sys.stderr,flush=True)
     info=probe(a.out or Path.cwd(),a.rscript,a.project/'counts.tsv' if a.project else a.counts)
     if a.project:
         if not (a.project/'counts.tsv').is_file():info['problems'].append("项目缺少 counts.tsv")
@@ -113,6 +114,8 @@ def main():
 
 if __name__=='__main__':
     try:sys.exit(main())
+    except ModuleNotFoundError as exc:
+        sys.exit(f"缺少模块 {exc.name}。请在源码目录确认虚拟环境已激活，运行 python -m pip install -r requirements.txt，安装完成后运行 python -m pip check。若仍失败，请检查源码是否完整。")
     except FileExistsError:sys.exit("输出目录已存在，请换一个新目录。")
     except (EOFError,KeyboardInterrupt):sys.exit("尚未完成确认，已停止。")
     except (ValueError,OSError,KeyError,TypeError,IndexError) as exc:sys.exit("已停止。"+str(exc))

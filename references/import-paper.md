@@ -1,6 +1,6 @@
 # 一个公开标识符开始，先审查再分析
 
-在解压后的 my-first-rnaseq 目录运行。先按[环境说明](teaching.md)安装 Python 依赖。下载和审查不需要 R，统计执行需要 R、DESeq2 等。Windows 可将 python 换成 py -3。
+在解压后的 my-first-rnaseq 目录运行。先按[环境说明](teaching.md)安装 Python 依赖。下载和审查不需要 R，统计执行需要 R、DESeq2 等。Windows 激活虚拟环境后使用 python，避免 py -3 选中另一个解释器。
 
 ## 交互启动
 
@@ -63,7 +63,7 @@ python -X utf8 scripts/teach.py --prepare draft --answers reviewed.json --out st
 
 ## 第三步，准备注释并选择交互模式
 
-发行目录不附数据库快照。每篇论文要先核实基因命名、参考版本和物种代码。可提供本地注释，或用以下命令显式联网构建。构建器只接受已核实的 Ensembl Plants gene 体系。这里的两个代码仅为实例，工具不会根据物种猜测版本。
+发行目录不附数据库快照。每篇论文要先核实基因命名、参考版本和物种代码。可提供本地注释，或用以下命令显式联网构建。默认仅接受已核实的 Ensembl Plants gene 体系。混合 ID 必须先确认其中的标准 ID 来源，再显式选择 [分开报告与精确子集模式](arabidopsis.md)。未知或存在歧义时停止。这里的两个代码仅为实例，工具不会根据物种猜测版本。
 
 ```sh
 python scripts/plant_annotation.py new-cache my-annotation study athaliana_eg_gene ath --fetch

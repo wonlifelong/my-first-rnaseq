@@ -29,6 +29,22 @@ py -3 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
+在同一个 PowerShell 窗口操作。激活受限时，运行下面第一行代替 Activate.ps1。先安装 R。如果找不到 Rscript，将示例路径换成实际安装目录。无需修改系统设置。
+
+```powershell
+$env:Path = "$(Resolve-Path .venv/Scripts);$env:Path"
+if (-not (Get-Command Rscript -ErrorAction SilentlyContinue)) { $env:Path = "${env:ProgramFiles}\R\R-4.6.0\bin;$env:Path" }
+python -c "import sys; print(sys.executable)"
+Rscript --version
+```
+
+要单独存放 R 包，可在安装前执行以下两行。重新打开终端后也要执行，确保使用同一个包目录。
+
+```powershell
+New-Item -ItemType Directory -Force .venv/R-library | Out-Null
+$env:R_LIBS_USER = (Resolve-Path .venv/R-library).Path
+```
+
 Linux / macOS
 
 ```sh
@@ -62,6 +78,8 @@ python -X utf8 scripts/teach.py --run --project examples/standard --config runs/
 ```sh
 python -X utf8 scripts/teach.py --guided --paper 10.1371/journal.ppat.1011218 --out runs/paper
 ```
+
+**第一次操作请打开[拟南芥逐项核对指南](references/arabidopsis.md)。** 下载后会暂停。请先查看附件，再填写样本编号。遇到混合 ID 时需单独确认分析范围。
 
 该命令会联网查询 PLOS、PMC 或 GEO 的公开材料。下载范围有限，不能保证每篇论文都提供可读计数表。先检查 draft 中的来源和候选列。遇到不确定的问题输入 ? 暂停。此论文有组装专用 ID，部分映射无法核实。导入成功不等于复现成功。完整工作流要求同物种、匹配版本的本地注释。
 

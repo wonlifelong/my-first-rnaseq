@@ -54,6 +54,7 @@ def geo(root,tree,entry):
     return items
 def start(value,out):
     out.mkdir(parents=True,exist_ok=False)
+    print(f'正在查询论文和下载公开附件，保存至 {out}。请等待样本及表格清单。',flush=True)
     entry=download(value,out)
     tree=xml((out/entry['paper']['file']).read_bytes())
     findings=geo(out,tree,entry)
@@ -173,6 +174,8 @@ def finalize(root,answers,out):
     hits={}
     conflicts=[]
     separate=a.get('separate') is True
+    if a['id_system']=='Mixed (Ensembl Plants gene exact subset)':
+        require(separate,'混合 ID 须确认分开报告，禁止总体一致率。')
     for de in sheets:
       for i,row in records(root,de):
         g=row[de['gene']]
@@ -258,10 +261,11 @@ def interview(root):
         value=ask('metadata','样本表编号？如仅依据正文和表头请写 header')
         a['metadata']=None if value=='header' else int(value)
     ask('counts_source','原始整数 counts 的出处？')
-    ask('control','分母组名称？')
-    ask('treatment','分子组名称？')
-    ask('contrast_source','比较方向的原文证据？')
     print('可选样本 ID',c['samples'])
+    print('比较方向为分子 / 分母。log2FC 为正表示分子组表达更高。请按论文和样本表核实，不按列顺序猜测。')
+    ask('control','分母组名称（对照）？')
+    ask('treatment','分子组名称（实验）？')
+    ask('contrast_source','比较方向的原文证据？')
     for k in ('control','treatment'):
         ids=input(a[k]+' 的样本 ID，以英文逗号分隔 > ').split(',')
         for name in map(str.strip,ids):
@@ -287,7 +291,7 @@ def interview(root):
     ask('fc_value','原文绝对效应阈值？',float)
     ask('threshold_source','原文检验和阈值的具体位置？')
     answer('complete','是否为完整显著名单？')
-    for k,label in [('species','物种学名'),('id_system','注释和计数共同的基因 ID 类型'),('reference','参考组装版本'),('reference_source','参考版本证据'),('paper_method','论文方法和版本')]:
+    for k,label in [('species','物种学名'),('id_system','基因 ID 类型（混合体系请先看 references/import-paper.md）'),('reference','参考组装版本'),('reference_source','参考版本证据'),('paper_method','论文方法和版本')]:
         ask(k,label+'？')
     filt=ask('min_count','预过滤最小计数，若为全样本总和请填 sum:N')
     if filt.startswith('sum:'):
@@ -311,7 +315,7 @@ def interview(root):
             q,x=float(r[sheet['adj']]),abs(float(r[sheet['fc']]))
             outside+=not ((q<a['alpha'] if a['p_op']=='<' else q<=a['alpha']) and
                           (x>limit if a['fc_op']=='>' else x>=limit))
-    if missing or outside:
+    if missing or outside or a['id_system']=='Mixed (Ensembl Plants gene exact subset)':
         print(f'作者表中 {missing} 行 ID 未命中计数矩阵，{outside} 行不符合阈值。两类可能重叠。')
         answer('separate','确认存在 ID 或阈值冲突，保留原表并禁止总体一致率，仅作探索？')
         require(a['separate'],'未批准分开报告，停止。')
