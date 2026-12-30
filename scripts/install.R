@@ -1,7 +1,13 @@
 # Run explicitly with Rscript --vanilla scripts/install.R [--standard].
 args <- commandArgs(trailingOnly=TRUE)
 if(length(args) && !identical(args,"--standard")) stop("Use --standard or omit the flag for all analysis dependencies.")
-options(repos=c(CRAN="https://cloud.r-project.org"),
+cran <- "https://cloud.r-project.org"
+if (Sys.getenv("GITHUB_ACTIONS") == "true" &&
+    startsWith(Sys.getenv("RSPM"), "https://packagemanager.posit.co/")) {
+  cran <- Sys.getenv("RSPM")
+}
+message("CRAN: ", cran)
+options(repos=c(CRAN=cran),
         timeout=max(600, getOption("timeout")))
 packages <- c("DESeq2","SummarizedExperiment","S4Vectors","jsonlite")
 if(!length(args)) packages <- c(packages,"clusterProfiler","ggplot2","ggrepel","patchwork","svglite","digest","systemfonts","scales")
