@@ -63,6 +63,14 @@ Rscript --vanilla scripts/install.R
 python -X utf8 scripts/teach.py --check
 ```
 
+Wait for the installer to print package versions and exit. Check for `problems: []` before starting the full lesson. If the environment check failed after annotation download, fix dependencies and resume from the newly prepared project. For the default layout use the following command.
+
+```sh
+python -X utf8 scripts/teach.py --learn --project runs/lesson/analysis-ready/project --annotation runs/lesson/analysis-ready/annotation --out runs/recovered
+```
+
+For replay after this recovery, keep the same --project and --annotation and use --run --config runs/recovered/confirmed.json with a new output directory.
+
 For Standard only, append --standard to the R installer and use the project check below. The full check includes enrichment and graphics dependencies.
 
 ## Minimal exercise · synthetic input

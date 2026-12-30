@@ -3,6 +3,8 @@ import json
 import re
 import shutil
 import tempfile
+import sqlite3
+import tarfile
 from pathlib import Path
 
 if __package__:
@@ -99,7 +101,10 @@ def prepare(root, out, learn):
         stage = Path(tmp)/'ready'
         stage.mkdir()
         ann = stage/'annotation'
-        build(stage/'cache' if cache=='fetch' else Path(cache),ann,cache=='fetch',root,dataset,code)
+        try:
+            build(stage/'cache' if cache=='fetch' else Path(cache),ann,cache=='fetch',root,dataset,code)
+        except (tarfile.TarError,sqlite3.Error,EOFError,StopIteration,KeyError) as exc:
+            raise ValueError('注释文件不完整或格式不匹配。请用新目录重新下载，并检查 GO.db 版本。') from exc
         cfg = read(ann/'GO.json')
         cfg.update(alpha=alpha,fdr_op=op)
         save(ann/'GO.json',cfg)

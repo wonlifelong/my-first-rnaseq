@@ -23,6 +23,29 @@ def check_scope(study,exact_subset):
     else:
         check(study.get('id_system')=='Ensembl Plants gene','请核实 BioMart ID 类型。混合 ID 见 references/import-paper.md，禁止直接改名。')
 
+def fetch_resource(key,url):
+    import requests
+    for attempt in range(3):
+        try:
+            response=requests.get(url,timeout=(20,300))
+            response.raise_for_status()
+        except requests.RequestException as exc:
+            retry=(isinstance(exc,(requests.Timeout,requests.ConnectionError,requests.exceptions.ChunkedEncodingError))
+                   or (exc.response is not None and exc.response.status_code in (502,503,504)))
+            if retry and attempt<2:
+                print(f'{key} 连接中断，将重试 {attempt+1}/2',flush=True)
+                time.sleep(2**(attempt+1))
+                continue
+            raise ValueError(f'{key} 下载失败 ({type(exc).__name__})。检查网络后重新运行向导。') from exc
+        data=response.content
+        start=data[:512].lstrip().lower()
+        check(data and not start.startswith((b'<',b'query error',b'biomart::')),
+              f'{key} 返回空内容、错误页或查询错误，已停止。')
+        if key=='go.tar.gz':
+            check(data.startswith(b'\x1f\x8b'),'GO.db 下载内容不是 gzip 压缩包')
+        return data
+
+
 def build(cache,dest,fetch,project,dataset,code,exact_subset=False):
     study=json.loads((project/'assessment.json').read_text('utf8'))
     check_scope(study,exact_subset)
@@ -34,16 +57,13 @@ def build(cache,dest,fetch,project,dataset,code,exact_subset=False):
     for k,route in [('info','info/'+code+''),('release','info/pathway'),('path','link/pathway/'+code+''),('names','list/pathway/'+code+''),('geneid','conv/ncbi-geneid/'+code+'')]:
         urls[k]='https://rest.kegg.jp/'+route
     if fetch:
-        import requests
         cache.mkdir(parents=True,exist_ok=False)
         for key,url in urls.items():
             print(f'正在获取 {key} ({urllib.parse.urlsplit(url).hostname})',flush=True)
-            try:
-                r=requests.get(url,timeout=(20,300))
-                r.raise_for_status()
-            except requests.RequestException as exc:
-                raise ValueError(f'{key} 下载失败 ({type(exc).__name__})。请检查网络，换新缓存目录重试 --fetch。不要混用不完整的缓存。') from exc
-            (cache/key).write_bytes(r.content)
+            data=fetch_resource(key,url)
+            with (cache/key).open('xb') as target:
+                target.write(data)
+            print(f'{key} 已下载 {len(data):,} 字节',flush=True)
             time.sleep(.6)
     provenance={k:dict(url=u,sha256=sha(cache/k),local_timestamp_utc=datetime.datetime.fromtimestamp(
         (cache/k).stat().st_mtime,datetime.timezone.utc).isoformat()) for k,u in urls.items()}
@@ -54,7 +74,9 @@ def build(cache,dest,fetch,project,dataset,code,exact_subset=False):
         for k,v in provenance.items():
             check(v['sha256']==expected[k]['sha256'],f'快照已变化 {k}。请另建明确版本的案例，禁止沿用旧标签')
     save(dest/'sources.json',provenance)
-    release,=[line.split('\t') for line in (cache/'martds').read_text('utf8').splitlines() if '\t'+dataset+'\t' in line]
+    matches=[line.split('\t') for line in (cache/'martds').read_text('utf8').splitlines() if '\t'+dataset+'\t' in line]
+    check(len(matches)==1 and len(matches[0])>=5,'BioMart 数据集编号缺失或不唯一，请核对物种和编号')
+    release=matches[0]
     check(release[4]==genome and species in release[2] and species in (cache/'info').read_text('utf8'),'wrong organism or assembly')
     def lines(key):
         with (cache/key).open(encoding='utf8') as f:

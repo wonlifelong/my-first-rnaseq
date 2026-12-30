@@ -122,6 +122,11 @@ def main():
     if full:
         if __package__:from .paper_flow import run
         else:from paper_flow import run
+        if info['problems'] and (a.learn or a.guided):
+            print('请等待依赖安装完成，确认 python scripts/teach.py --check 的 problems 为空。',file=sys.stderr)
+            if a.annotation:
+                mode='--learn' if a.learn else '--guided'
+                print(f'无需重新下载。恢复命令为 python scripts/teach.py {mode} --project "{a.project}" --annotation "{a.annotation}" --out NEW_DIR',file=sys.stderr)
         return run(a,info)
     if a.project:
         if __package__:from .student_project import student

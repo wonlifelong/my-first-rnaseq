@@ -63,6 +63,14 @@ Rscript --vanilla scripts/install.R
 python -X utf8 scripts/teach.py --check
 ```
 
+请等 R 安装脚本结束并打印包版本，确认环境检查返回 `problems: []` 后再启动完整案例。首次安装可能需要数分钟。若注释已经下载但环境检查失败，修好依赖后按提示从本次生成的项目继续。以下示例使用默认目录。
+
+```sh
+python -X utf8 scripts/teach.py --learn --project runs/lesson/analysis-ready/project --annotation runs/lesson/analysis-ready/annotation --out runs/recovered
+```
+
+这种恢复方式下重放时请保留相同的 --project 和 --annotation，并使用 --run --config runs/recovered/confirmed.json 和新输出目录。
+
 只运行 Standard 时，可在安装脚本后加 --standard，并用下方项目级检查。完整检查还覆盖富集和图形依赖。
 
 ## 最小练习 · 合成数据
