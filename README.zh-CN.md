@@ -1,5 +1,15 @@
 # my-first-rnaseq
 
+## 真实论文复现预览
+
+拟南芥 fc2 与野生型比较：[论文](https://doi.org/10.1186/s12870-025-06703-7)、[GEO GSE268259](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE268259)。6 个生物学样本、33,602 个输入基因；原文与重算各检出 1,532 个差异基因，共同 1,531 个（Jaccard 0.998695），共同基因变化方向一致率 100%。阈值按已确认的 S3 包含边界口径，GO 富集仅部分一致。
+
+| PCA | 火山图 |
+|---|---|
+| ![PCA](docs/previews/Comparison_PCA.png) | ![火山图](docs/previews/Comparison_volcano.png) |
+
+[查看完整英文案例及图集](README.md#real-published-data-real-reproduction)
+
 **Learn RNA-seq by reproducing a real paper.** · [English](README.md)
 
 面向第一次接触植物 bulk RNA-seq 的学生。这套 Agent Skill 和命令行工具可以审查论文、核对作者差异表，并从原始基因计数重新做统计分析。命令行教学和错误提示以中文为主。

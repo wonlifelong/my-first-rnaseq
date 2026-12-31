@@ -1,8 +1,41 @@
 # my-first-rnaseq
 
-**Learn RNA-seq by reproducing a real paper.** · [简体中文](README.zh-CN.md)
+**Your first RNA-seq analysis starts with a real paper.**
 
-An Agent Skill and command-line toolkit for beginners working with published plant bulk RNA-seq studies. Review the evidence, inspect the authors’ gene list and rerun statistical analyses from gene counts. Interactive prompts, reports and detailed guides are primarily in Chinese.
+[![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB)](https://www.python.org/) [![DESeq2](https://img.shields.io/badge/R-DESeq2-276DC3)](https://bioconductor.org/packages/DESeq2/) [![Agent Skill](https://img.shields.io/badge/Agent-Skill-7357C6)](SKILL.md) · [简体中文](README.zh-CN.md)
+
+Turn a published plant bulk RNA-seq study into a guided, reproducible analysis. Start with a DOI, inspect the authors' evidence, rerun differential expression from public gene counts, and compare your results gene by gene. The CLI and Agent Skill offer interactive teaching and replayable workflows. Teaching prompts and detailed reports are primarily in Chinese.
+
+## Real published data, real reproduction
+
+**Featured case · Arabidopsis thaliana under cycling light**
+
+[Read the paper](https://doi.org/10.1186/s12870-025-06703-7) · [Download public data from GEO (GSE268259)](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE268259) · [Follow the lesson](references/cycling-light.md)
+
+Six biological samples (three fc2 and three wild type), 33,602 input genes, and the authors' supplementary Table S3 were used to compare the published results with an independent DESeq2 run.
+
+| Metric | Published | Reproduced |
+|---|---:|---:|
+| Differentially expressed genes | 1,532 | 1,532 |
+| Up-regulated | 1,230 | 1,230 |
+| Down-regulated | 302 | 302 |
+| Shared significant genes | | 1,531 |
+| DEG Jaccard similarity | | 0.998695 |
+| Shared-gene direction agreement | | 100% |
+
+Thresholds follow the confirmed inclusive Table S3 criteria (adjusted p ≤ 0.01 and absolute log2 fold change ≥ 1.5). The paper's Methods uses strict inequalities. GO comparisons were partially concordant across different enrichment methods and annotation snapshots. Each significant list contains one unique gene.
+
+### Actual analysis previews
+
+| Sample PCA | Differential expression |
+|---|---|
+| ![PCA](docs/previews/Comparison_PCA.png) | ![Volcano plot](docs/previews/Comparison_volcano.png) |
+| **Published vs reproduced gene sets** | **GO enrichment comparison** |
+| ![UpSet comparison](docs/previews/all_upset.png) | ![GO comparison](docs/previews/Comparison_GO.png) |
+
+These figures are from the completed GSE268259 reproduction run. The source data remain available through GEO and the article supplements.
+
+## Choose your starting point
 
 |Available material|Start here|
 |---|---|
