@@ -1,5 +1,6 @@
 """Checks against the Git candidate set, also usable from a source archive."""
 import re, subprocess, unittest, shutil
+from PIL import Image
 from pathlib import Path
 from scripts import assessment, classroom
 from scripts.student_project import student
@@ -13,7 +14,7 @@ def candidates():
     if (ROOT/'.git').exists() and shutil.which('git'):
         data=subprocess.check_output(['git','ls-files','-z','--cached','--others','--exclude-standard'],cwd=ROOT)
         return [ROOT/name.decode('utf8') for name in data.split(b'\0') if name]
-    return [p for d in ('scripts','references','examples','tests','.github') for p in (ROOT/d).rglob('*')
+    return [p for d in ('scripts','references','examples','tests','.github','docs') for p in (ROOT/d).rglob('*')
             if p.is_file() and '__pycache__' not in p.parts]+[p for p in ROOT.iterdir() if p.is_file() and not p.name.startswith('.')]
 
 class Release(unittest.TestCase):
@@ -39,8 +40,18 @@ class Release(unittest.TestCase):
             with self.subTest(file=p):
                 self.assertFalse(p.is_symlink())
                 self.assertLess(p.stat().st_size,1024**2)
-                data=p.read_text('utf8')
-                self.assertNotIn('\0',data)
+                raw=p.read_bytes()
+                if p.parent==ROOT/'docs/previews' and p.suffix=='.png':
+                    with Image.open(p) as preview:
+                        self.assertEqual(preview.format,'PNG')
+                        preview.verify()
+                    with Image.open(p) as preview:
+                        preview.load()
+                        metadata=repr(preview.info)
+                    data=raw.decode('latin1')+'\n'+metadata
+                else:
+                    data=p.read_text('utf8')
+                    self.assertNotIn('\0',data)
                 self.assertFalse(re.search(r'(?i)(?:[a-z]:[\\/]+(?:users|program files)[\\/]+|(?<![\w.])/(?:home|Users)/[^/\s]+/|-----BEGIN [A-Z ]*PRIVATE KEY-----|gh[pousr]_[a-zA-Z0-9]{30,})',data))
                 if p.suffix=='.md':
                     for link in re.findall(r'\]\(([^)\s]+)\)',data):
