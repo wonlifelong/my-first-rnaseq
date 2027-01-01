@@ -36,8 +36,8 @@ jobs:
       - run: Rscript -e 'install.packages("jsonlite")'
       - run: Rscript --vanilla tests/test_standard_checks.R
   bioconductor:
-    # Opt in to the full integration suite on main with [bioc].
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[bioc]'))
+    # Run real integration tests for PRs and opt in on main with [bioc].
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[bioc]'))
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
